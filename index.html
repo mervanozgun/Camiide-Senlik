@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Camide Şenlik - Katılımcı Seçimi</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Baloo+2:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --green: #2ecc71;
+            --green-dark: #27ae60;
+            --orange: #e67e22;
+            --orange-dark: #d35400;
+            --blue: #3498db;
+            --blue-dark: #2980b9;
+            --red: #e74c3c;
+            --bg: #f0f4f8;
+            --white: #ffffff;
+            --text: #2c3e50;
+            --text-light: #7f8c8d;
+            --shadow: 0 4px 20px rgba(0,0,0,0.1);
+            --shadow-lg: 0 8px 40px rgba(0,0,0,0.15);
+            --radius: 16px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        header {
+            background: linear-gradient(135deg, #1a6b3c 0%, #27ae60 50%, #2ecc71 100%);
+            color: white;
+            padding: 20px 24px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        header::before {
+            content: '';
+            position: absolute;
+            top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: radial-gradient(circle at 30% 50%, rgba(255,255,255,0.08) 0%, transparent 60%);
+            pointer-events: none;
+        }
+        header h1 {
+            font-family: 'Baloo 2', cursive;
+            font-size: 1.8rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+        header p {
+            font-size: 0.85rem;
+            opacity: 0.9;
+            margin-top: 4px;
+        }
+        .mosque-icon { font-size: 2rem; margin-bottom: 6px; }
+
+        .page { display: none; padding: 20px 16px; max-width: 600px; margin: 0 auto; }
+        .page.active { display: block; }
+
+        .card {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: var(--shadow);
+            margin-bottom: 16px;
+        }
+        .card h2 {
+            font-family: 'Baloo 2', cursive;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 16px;
+        }
+
+        select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e0e6ed;
+            border-radius: 12px;
+            font-family: 'Nunito', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text);
+            background: white;
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%2327ae60' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 16px center;
+            transition: border-color 0.2s;
+        }
+        select:focus { outline: none; border-color: var(--green); }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-family: 'Nunito', sans-serif;
+            font-size: 1rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.2s;
+            letter-spacing: 0.3px;
+        }
+        .btn:active { transform: scale(0.98); }
+        .btn-green { background: var(--green); color: white; }
+        .btn-green:hover { background: var(--green-dark); }
+        .btn-orange { background: var(--orange); color: white; }
+        .btn-orange:hover { background: var(--orange-dark); }
+        .btn-blue { background: var(--blue); color: white; }
+        .btn-blue:hover { background: var(--blue-dark); }
+        .btn-red { background: var(--red); color: white; }
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #ddd;
+            color: var(--text-light);
+        }
+        .btn-outline:hover { border-color: var(--green); color: var(--green); }
+        .btn-sm {
+            width: auto;
+            padding: 8px 16px;
+            font-size: 0.85rem;
+            border-radius: 8px;
+        }
+
+        .student-section { margin-bottom: 20px; }
+        .section-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 800;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+            padding: 8px 12px;
+            border-radius: 10px;
+        }
+        .label-asil { background: #e8f8f0; color: #1a6b3c; }
+        .label-yedek { background: #fef3e2; color: #d35400; }
+
+        .student-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.15s;
+            border: 2px solid transparent;
+            margin-bottom: 6px;
+            background: #f8f9fa;
+        }
+        .student-item:hover { background: #eaf7ef; border-color: #c3e6cb; }
+        .student-item.selected-asil {
+            background: #d4efdf;
+            border-color: var(--green);
+        }
+        .student-item.selected-yedek {
+            background: #fdebd0;
+            border-color: var(--orange);
+        }
+        .student-item.disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        .student-no {
+            font-size: 0.75rem;
+            color: var(--text-light);
+            min-width: 36px;
+            font-weight: 700;
+        }
+        .student-name {
+            flex: 1;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+        .student-badge {
+            font-size: 0.7rem;
+            font-weight: 800;
+            padding: 3px 8px;
+            border-radius: 6px;
+            text-transform: uppercase;
+        }
+        .badge-asil { background: var(--green); color: white; }
+        .badge-yedek { background: var(--orange); color: white; }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 0.9rem;
+        }
+        .summary-row:last-child { border-bottom: none; }
+        .summary-label { color: var(--text-light); font-weight: 600; }
+        .summary-value { font-weight: 800; }
+
+        .counter-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        .counter {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            border-radius: 10px;
+            font-weight: 800;
+            font-size: 0.85rem;
+        }
+        .counter-asil { background: #e8f8f0; color: #1a6b3c; }
+        .counter-yedek { background: #fef3e2; color: #d35400; }
+        .counter span { display: block; font-size: 1.4rem; font-weight: 900; }
+
+        .admin-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+        .admin-table th {
+            background: #f0f4f8;
+            padding: 10px 8px;
+            text-align: left;
+            font-weight: 800;
+            color: var(--text-light);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .admin-table td { padding: 10px 8px; border-bottom: 1px solid #f0f0f0; vertical-align: top; }
+        .admin-table tr:last-child td { border-bottom: none; }
+        .names-list { line-height: 1.8; }
+
+        .status-done { color: var(--green); font-weight: 800; }
+        .status-wait { color: #bbb; font-weight: 700; }
+
+        .success-icon { font-size: 4rem; text-align: center; margin-bottom: 16px; }
+        .success-title {
+            font-family: 'Baloo 2', cursive;
+            font-size: 1.4rem;
+            font-weight: 800;
+            text-align: center;
+            color: var(--green-dark);
+            margin-bottom: 8px;
+        }
+        .success-sub { text-align: center; color: var(--text-light); font-size: 0.9rem; margin-bottom: 20px; }
+
+        .alert {
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+        .alert-info { background: #e8f4fd; color: #2471a3; }
+        .alert-warning { background: #fef9e7; color: #d68910; }
+        .alert-error { background: #fdf0ef; color: var(--red); }
+
+        input[type="password"], input[type="text"] {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e0e6ed;
+            border-radius: 12px;
+            font-family: 'Nunito', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: border-color 0.2s;
+            margin-bottom: 12px;
+        }
+        input:focus { outline: none; border-color: var(--blue); }
+
+        .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+        .tab {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            background: white;
+            font-family: 'Nunito', sans-serif;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s;
+            color: var(--text-light);
+        }
+        .tab.active { border-color: var(--blue); color: var(--blue); background: #e8f4fd; }
+
+        .nav-link {
+            text-align: center;
+            margin-top: 16px;
+            font-size: 0.85rem;
+            color: var(--text-light);
+        }
+        .nav-link a { color: var(--blue); font-weight: 700; cursor: pointer; text-decoration: none; }
+        .nav-link a:hover { text-decoration: underline; }
+
+        .divider {
+            height: 1px;
+            background: #f0f0f0;
+            margin: 16px 0;
+        }
+
+        .search-bar {
+            padding: 10px 14px;
+            border: 2px solid #e0e6ed;
+            border-radius: 10px;
+            font-family: 'Nunito', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 600;
+            width: 100%;
+            margin-bottom: 12px;
+        }
+        .search-bar:focus { outline: none; border-color: var(--green); }
+
+        .scroll-list { max-height: 380px; overflow-y: auto; padding-right: 4px; }
+        .scroll-list::-webkit-scrollbar { width: 4px; }
+        .scroll-list::-webkit-scrollbar-track { background: #f0f0f0; border-radius: 4px; }
+        .scroll-list::-webkit-scrollbar-thumb { background: var(--green); border-radius: 4px; }
+
+        .info-box {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 12px 16px;
+            margin-bottom: 16px;
+            font-size: 0.85rem;
+        }
+        .info-box strong { color: var(--text); }
+        .info-box span { color: var(--text-light); }
+
+        .gap-8 { display: flex; flex-direction: column; gap: 8px; }
+        .flex-row { display: flex; gap: 8px; }
+        .flex-row .btn { margin-top: 0; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="mosque-icon">🕌</div>
+        <h1>Camide Şenlik Var</h1>
+        <p>Nene Hatun Kız MTAL – Katılımcı Seçim Sistemi</p>
+    </header>
+
+    <!-- PAGE 1: ANA SAYFA -->
+    <div id="page-home" class="page active">
+        <div style="margin-top: 8px;">
+            <div class="card">
+                <h2>🏠 Hoş Geldiniz</h2>
+                <p style="color: var(--text-light); font-size: 0.9rem; margin-bottom: 20px; line-height: 1.6;">
+                    Bu sistem üzerinden sınıfınıza ait <strong>3 asil</strong> ve <strong>3 yedek</strong> katılımcıyı seçebilirsiniz.
+                </p>
+                <div class="gap-8">
+                    <button class="btn btn-green" onclick="showPage('page-sinif')">📚 Öğretmen Girişi</button>
+                    <button class="btn btn-outline" onclick="showPage('page-admin-login')">🔐 Koordinatör Paneli</button>
+                </div>
+            </div>
+            <div class="card">
+                <div class="alert alert-info">
+                    <strong>📅 Etkinlik Tarihi:</strong> 1 Nisan – 15 Haziran<br>
+                    Her sınıftan 3 asil + 3 yedek öğrenci seçilecektir.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAGE 2: SINIF SEÇİMİ -->
+    <div id="page-sinif" class="page">
+        <div style="margin-top: 8px;">
+            <div class="card">
+                <h2>📚 Sınıfınızı Seçin</h2>
+                <select id="sinif-select" onchange="sinifSecildi()">
+                    <option value="">-- Sınıf seçiniz --</option>
+                    <option value="9A">9/A – Çocuk Gelişimi (Öğr: Tuğba Şenkal)</option>
+                    <option value="9B">9/B – Yiyecek İçecek (Öğr: Halime Arısoy)</option>
+                    <option value="9C">9/C – Halkla İlişkiler (Öğr: Mehmet Özhelvacı)</option>
+                    <option value="9D">9/D – Moda Tasarım (Öğr: Çiçek Türkyılmaz)</option>
+                    <option value="9E">9/E – El Sanatları (Öğr: Döndü Akgün)</option>
+                    <option value="9F">9/F – Yiyecek İçecek (Öğr: Mahmut Macit)</option>
+                    <option value="9G">9/G – El Sanatları (Öğr: Arzu Zengin Akbaş)</option>
+                    <option value="10A">10/A – Çocuk Gelişimi (Öğr: Esra Ateş)</option>
+                    <option value="10B">10/B – Yiyecek İçecek (Öğr: İlknur Canbaz)</option>
+                    <option value="10C">10/C – Halkla İlişkiler (Öğr: Emel Güzel)</option>
+                    <option value="10D">10/D – Moda Tasarım (Öğr: Süleyman İrez)</option>
+                    <option value="10E">10/E – El Sanatları (Öğr: Döndü Belli)</option>
+                    <option value="10F">10/F – Yiyecek İçecek (Öğr: Ayşe Alp)</option>
+                    <option value="11A">11/A – Çocuk Gelişimi (Öğr: Ayşe Demir)</option>
+                    <option value="11B">11/B – Yiyecek İçecek (Öğr: Meryem Yıldız)</option>
+                    <option value="11CDE">11/CDE – Halkla İlişkiler / Moda / El Sanatları (Öğr: Yasemin Yalçın)</option>
+                </select>
+                <div id="sinif-uyari" class="alert alert-warning" style="display:none; margin-top:12px;"></div>
+            </div>
+            <div id="sinif-info" style="display:none;">
+                <div class="info-box">
+                    <strong id="info-sinif"></strong><br>
+                    <span id="info-ogretmen"></span>
+                </div>
+            </div>
+            <button class="btn btn-green" onclick="devam()" id="btn-devam" style="display:none;">Devam Et →</button>
+            <div class="nav-link"><a onclick="showPage('page-home')">← Geri Dön</a></div>
+        </div>
+    </div>
+
+    <!-- PAGE 3: ÖĞRENCİ SEÇİMİ -->
+    <div id="page-secim" class="page">
+        <div style="margin-top: 8px;">
+            <div class="card">
+                <h2 id="secim-title">Öğrenci Seçimi</h2>
+                <div class="counter-bar">
+                    <div class="counter counter-asil">
+                        <span id="cnt-asil">0</span>/3 Asil
+                    </div>
+                    <div class="counter counter-yedek">
+                        <span id="cnt-yedek">0</span>/3 Yedek
+                    </div>
+                </div>
+                <div class="alert alert-info" id="secim-rehber">
+                    ✅ Önce <strong>3 asil</strong> öğrenciyi seçin, ardından <strong>3 yedek</strong> öğrenciyi seçin.
+                </div>
+                <input class="search-bar" type="text" id="search-input" placeholder="🔍 Öğrenci ara..." oninput="araFiltrele()">
+                <div class="scroll-list" id="student-list"></div>
+            </div>
+            <button class="btn btn-green" id="btn-kaydet" onclick="kaydet()" style="display:none;">✅ Seçimi Kaydet</button>
+            <div class="nav-link" style="margin-top: 12px;"><a onclick="showPage('page-sinif')">← Sınıf Seçimine Dön</a></div>
+        </div>
+    </div>
+
+    <!-- PAGE 4: BAŞARI -->
+    <div id="page-success" class="page">
+        <div style="margin-top: 24px;">
+            <div class="card">
+                <div class="success-icon">🎉</div>
+                <div class="success-title">Seçim Kaydedildi!</div>
+                <div class="success-sub">Katılımcı listeniz başarıyla sisteme iletildi.</div>
+                <div id="success-summary"></div>
+                <div class="divider"></div>
+                <button class="btn btn-outline" onclick="yeniSecim()">Başka Sınıf Seç</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAGE 5: ADMİN GİRİŞ -->
+    <div id="page-admin-login" class="page">
+        <div style="margin-top: 24px;">
+            <div class="card">
+                <h2>🔐 Koordinatör Girişi</h2>
+                <input type="password" id="admin-pass" placeholder="Şifre giriniz..." onkeypress="if(event.key=='Enter') adminGiris()">
+                <div id="admin-error" class="alert alert-error" style="display:none;">❌ Hatalı şifre!</div>
+                <button class="btn btn-blue" onclick="adminGiris()">Giriş Yap</button>
+            </div>
+            <div class="nav-link"><a onclick="showPage('page-home')">← Geri Dön</a></div>
+        </div>
+    </div>
+
+    <!-- PAGE 6: ADMİN PANEL -->
+    <div id="page-admin" class="page">
+        <div style="margin-top: 8px;">
+            <div class="card">
+                <h2>📊 Koordinatör Paneli</h2>
+                <div class="tabs">
+                    <button class="tab active" onclick="adminTab('ozet')" id="tab-ozet">Özet</button>
+                    <button class="tab" onclick="adminTab('detay')" id="tab-detay">Detay</button>
+                </div>
+                <div id="admin-ozet"></div>
+                <div id="admin-detay" style="display:none;"></div>
+                <div class="divider"></div>
+                <div class="flex-row">
+                    <button class="btn btn-green" onclick="csvIndir()">📥 Excel İndir</button>
+                    <button class="btn btn-red btn-sm" onclick="tumunuSil()" style="width:auto; padding: 14px 16px;">🗑️</button>
+                </div>
+            </div>
+            <div class="nav-link"><a onclick="showPage('page-home')">← Çıkış</a></div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== VERİ ====================
+        const ADMIN_PASS = 'NeneHatunEtkinlik';
+        const SHEETS_URL = 'https://script.google.com/macros/s/AKfycbzWmWHjw0kplzoflu3KBfhKaK4cCwghCj08-04Vkv3qNOjN6Duf5KfdPvZXCWvcBxFM/exec';
+
+        const SINIFLAR = {
+            '9A': {
+                ad: '9/A', alan: 'Çocuk Gelişimi ve Eğitimi',
+                ogretmen: 'Tuğba Şenkal',
+                ogrenciler: [
+                    {no:'35',ad:'BELİNAY TURAN'},{no:'51',ad:'MİRAY NAZ ALTUN'},{no:'185',ad:'NESLİHAN HÜDA ÖNDER'},
+                    {no:'220',ad:'BELİNAY ÖZEL'},{no:'227',ad:'ECE HASANLAR'},{no:'243',ad:'RABİA ÇULUK'},
+                    {no:'245',ad:'ZÜLAL KASAP'},{no:'403',ad:'SURE DEMİR'},{no:'431',ad:'YETER BUĞAÇAYIR'},
+                    {no:'436',ad:'EBRAR ÖDEMİŞ'},{no:'484',ad:'İREM TATLIDİL'},{no:'498',ad:'HİRA ORUÇ'},
+                    {no:'562',ad:'ESLEM ORAL'},{no:'595',ad:'SARE ÇİLİNGİR'},{no:'647',ad:'EMİNE ÖZGENÇ'},
+                    {no:'668',ad:'GİZEM ÖZMÜŞ'},{no:'721',ad:'SILA TAŞ'},{no:'832',ad:'BUĞLEM İNCİMEN'},
+                    {no:'835',ad:'RAVZA YILDIZ'},{no:'848',ad:'ZÜMRA TAVUZ'},{no:'874',ad:'EBRAR ŞAHİN'},
+                    {no:'949',ad:'ECEM NUR EKİCİ'},{no:'1101',ad:'AYŞE HATUN SAVAŞ'},{no:'1186',ad:'BEREN ELLİKÇİ'},
+                    {no:'1191',ad:'FATMA GÖNÜL BİLGİN'},{no:'1199',ad:'ALEYNA ŞENTÜRK'},{no:'1203',ad:'ELİF SU BALİ'},
+                    {no:'1212',ad:'AZRA ADA ŞİMŞEK'},{no:'1226',ad:'CEMRE CEREN SU ODABAŞ'},{no:'1252',ad:'ZÜMRA SERBEST'}
+                ]
+            },
+            '9B': {
+                ad: '9/B', alan: 'Yiyecek İçecek Hizmetleri',
+                ogretmen: 'Halime Arısoy',
+                ogrenciler: [
+                    {no:'1',ad:'KADRİYE YAKAR'},{no:'63',ad:'AYŞENUR MARAL'},{no:'92',ad:'NİSANUR KETHUDA'},
+                    {no:'103',ad:'DUYGU DUYMUŞ'},{no:'213',ad:'SİDRA KASSAB'},{no:'219',ad:'SEDANUR İNAN'},
+                    {no:'320',ad:'CEMRE CEREN ÇERMİK'},{no:'323',ad:'IRMAK ŞEN'},{no:'325',ad:'HÜMEYSA TAŞKIN'},
+                    {no:'333',ad:'ECRİN ÖZDEMİR'},{no:'355',ad:'ZEYNEP BOZAN'},{no:'358',ad:'ESLEM YANMAZ'},
+                    {no:'421',ad:'HİRANUR KESEMEN'},{no:'490',ad:'ELİFSU YANDAŞ'},{no:'572',ad:'BUSE NAZ DEMİR'},
+                    {no:'685',ad:'ZEYNEP ARSLAN'},{no:'801',ad:'ZEYNEP SERKEK'},{no:'913',ad:'HAVVANUR DALKES'},
+                    {no:'1024',ad:'RANA GÖKÇE YAVAN'},{no:'1189',ad:'MELİKE AKBAY'},{no:'1201',ad:'CEYLİN BAYAR'},
+                    {no:'1208',ad:'MERVE EREN'},{no:'1213',ad:'RÜYA AKYOL'},{no:'1214',ad:'MERYEM DURU'},
+                    {no:'1219',ad:'ASYA BAHAR SAĞLAM'},{no:'1222',ad:'HAKİME MİRAY ZENGİN'},{no:'1225',ad:'TUĞBA EKİNGEN'},
+                    {no:'1231',ad:'ECRİN YAĞMUR DURTAŞ'},{no:'1238',ad:'YAĞMUR ÇELİK'}
+                ]
+            },
+            '9C': {
+                ad: '9/C', alan: 'Halkla İlişkiler',
+                ogretmen: 'Mehmet Özhelvacı',
+                ogrenciler: [
+                    {no:'319',ad:'DAMLA YILDIRIM'},{no:'324',ad:'ECRİN DURMUŞ'},{no:'327',ad:'YÜSRA TEKİN'},
+                    {no:'330',ad:'YAĞMUR AYDIN'},{no:'340',ad:'NAZLI DÜLEKKOZ'},{no:'345',ad:'NİSA MANAVOĞLU'},
+                    {no:'360',ad:'CANSU KÖSE'},{no:'364',ad:'YAĞMUR KARADENİZ'},{no:'365',ad:'ELİF GEZER'},
+                    {no:'366',ad:'BUĞLEM MİRAÇ METİN'},{no:'368',ad:'DAMLA NAZ ŞEN'},{no:'387',ad:'MELİKE NUR ÇAKIR'},
+                    {no:'393',ad:'BUĞLEM KARDAŞ'},{no:'411',ad:'SILA EMANET'},{no:'413',ad:'SUDENAZ BACAK'},
+                    {no:'434',ad:'DİLARA NAZLI FİLİZ'},{no:'435',ad:'HAYRUNNİSA METİN'},{no:'438',ad:'BERRAK TAŞDEMİR'},
+                    {no:'441',ad:'ELİF ACUN'},{no:'447',ad:'KÜBRA ÖRÜNDÜER'},{no:'448',ad:'HAYRUNNİSA EMANET'},
+                    {no:'464',ad:'SILA KARABİBER'},{no:'469',ad:'FEYZANUR KONAK'},{no:'470',ad:'YASEMİN ABAS'},
+                    {no:'492',ad:'FATMA ZEHRA DOĞAN'},{no:'495',ad:'CEMRE SEVER'},{no:'1229',ad:'BERRA AYDIN'},
+                    {no:'1232',ad:'ZEYNEP LİYA SERT'},{no:'1234',ad:'ZEYNEP BAL'},{no:'1235',ad:'CEYLİN BAYRAK'},
+                    {no:'1237',ad:'YÜSRA NUR ERİŞ'}
+                ]
+            },
+            '9D': {
+                ad: '9/D', alan: 'Moda Tasarım Teknolojileri',
+                ogretmen: 'Çiçek Türkyılmaz',
+                ogrenciler: [
+                    {no:'579',ad:'AYŞE NAZ YİGİT'},{no:'585',ad:'BUSENAZ UYSAL'},{no:'618',ad:'HÜLYA ELİF ŞAHİN'},
+                    {no:'657',ad:'SU TETİK'},{no:'659',ad:'ZEKİYE NUR ERDOĞAN'},{no:'681',ad:'EYLÜL ÖZCAN'},
+                    {no:'688',ad:'SÜMEYYE KARATAŞ'},{no:'722',ad:'DAMLA TİREN'},{no:'739',ad:'YAĞMUR DİRİ'},
+                    {no:'752',ad:'SUMEYYE DEMİRHAN'},{no:'766',ad:'HAYRUNİSA BUĞAÇAYIR'},{no:'775',ad:'TUĞBA KAHRAMAN'},
+                    {no:'804',ad:'ARİFE MELEK KÜÇÜKPOLAT'},{no:'814',ad:'BUSENUR BUĞAÇAYIR'},{no:'845',ad:'MELEK DEMİR'},
+                    {no:'911',ad:'SİMANUR ARSLANER'},{no:'914',ad:'HİRANUR ÇETİNKAYA'},{no:'921',ad:'LEYLA RASUL'},
+                    {no:'1006',ad:'SABINA ZIYAYEVA'},{no:'1057',ad:'DUA ELALLUŞ'},{no:'1416',ad:'MUSLIMA MILAZIMOVA'},
+                    {no:'1417',ad:'SİMANUR AĞBULAK'}
+                ]
+            },
+            '9E': {
+                ad: '9/E', alan: 'El Sanatları Teknolojisi',
+                ogretmen: 'Döndü Akgün',
+                ogrenciler: [
+                    {no:'2',ad:'RUMEYSA UÇAR'},{no:'18',ad:'EBRAR TÜRE'},{no:'23',ad:'BUSENUR ÖZKAN'},
+                    {no:'27',ad:'ZEYNEP AKBAY'},{no:'58',ad:'YAĞMUR ÇELİKER'},{no:'59',ad:'RABİA MERYEM YILDIZ'},
+                    {no:'78',ad:'ZEYNEP CEMRE KOŞAR'},{no:'80',ad:'ZÜMRA ÇAKMAK'},{no:'85',ad:'ESLEM SAVAŞ'},
+                    {no:'90',ad:'ALEYNAGÜL ŞAHİN'},{no:'95',ad:'RAWAN OMAR'},{no:'101',ad:'HİLAL IŞIK'},
+                    {no:'106',ad:'CEMRE KURŞUNLU'},{no:'109',ad:'ECRİN ERGÜN'},{no:'119',ad:'ZEYNEP YILDIRIM'},
+                    {no:'176',ad:'ECRİN ÖZBEK'},{no:'178',ad:'ZEYNEP SU ÖZTÜRK'},{no:'199',ad:'İLAYDA YILMAZ'},
+                    {no:'209',ad:'ELİF SU GÖKDEMİR'},{no:'285',ad:'AYŞEM NAZ ÇAKIR'},{no:'288',ad:'RABİA ÖZDEMİR'},
+                    {no:'488',ad:'ZEYNEP AYER'},{no:'606',ad:'ELİF AYSİMA ÇAĞLAYAN'},{no:'737',ad:'MELEK NİYAZ'},
+                    {no:'759',ad:'ECRİN ÖZALP'},{no:'1063',ad:'HATİCE AYDIN'},{no:'1178',ad:'MELEK NAZ KOÇAK'},
+                    {no:'1217',ad:'RAVZA NUR KAPLAN'},{no:'1260',ad:'MEDİNE GÖKCE'},{no:'1261',ad:'RABİA ARI'},
+                    {no:'1265',ad:'HALİME ORHAN'},{no:'1494',ad:'MERAL BEDİR'}
+                ]
+            },
+            '9F': {
+                ad: '9/F', alan: 'Yiyecek İçecek Hizmetleri',
+                ogretmen: 'Mahmut Macit',
+                ogrenciler: [
+                    {no:'16',ad:'NİSANUR ÇIRAK'},{no:'115',ad:'HURİ NAZ SOYTÜRK'},{no:'181',ad:'ELİF GÜNEŞ'},
+                    {no:'224',ad:'AYNUR KOÇAK'},{no:'649',ad:'SÜMEYYE SALIK'},{no:'678',ad:'MELEK İSMAYIL'},
+                    {no:'703',ad:'İREM BAYRAM'},{no:'750',ad:'YASEMİN KAMALTAŞ'},{no:'889',ad:'EDANUR AKTAŞ'},
+                    {no:'932',ad:'YAĞMUR KARTAL'},{no:'942',ad:'MELEK DEMİR'},{no:'951',ad:'DAMLA EKİNCİOĞLU'},
+                    {no:'979',ad:'YAREN DEMİRTAŞ'},{no:'1021',ad:'NİSA ATAN'},{no:'1108',ad:'FEYZNUR DUYDU'},
+                    {no:'1134',ad:'ZEHRA ERTAŞ'},{no:'1161',ad:'ECRİN NAZ BATIRAY'},{no:'1170',ad:'MELEKNAZ ERGÜN'},
+                    {no:'1173',ad:'NİSANUR ÇELİK'},{no:'1174',ad:'ESMANUR ALBAY'},{no:'1175',ad:'BERRAK AYHAN'},
+                    {no:'1177',ad:'YAĞMUR SEM'},{no:'1188',ad:'ZEYNEP KESKİN'},{no:'1195',ad:'ZÜMRA ATAN'},
+                    {no:'1200',ad:'ECRİN DEMİR'},{no:'1245',ad:'TUANA KIRICI'}
+                ]
+            },
+            '9G': {
+                ad: '9/G', alan: 'El Sanatları Teknolojisi',
+                ogretmen: 'Arzu Zengin Akbaş',
+                ogrenciler: [
+                    {no:'29',ad:'BUĞLEM ÇETİN'},{no:'61',ad:'HATİCE BİLGİN'},{no:'82',ad:'LEYLA LEKESİZGÖZ'},
+                    {no:'84',ad:'SEHER KILIK'},{no:'179',ad:'SONGÜL MAVLÜD'},{no:'212',ad:'DERİN GÖL'},
+                    {no:'236',ad:'YAĞMUR BUSE SAĞLAM'},{no:'257',ad:'ELİF CİĞRE'},{no:'313',ad:'YAĞMUR İLKE SAĞLAM'},
+                    {no:'349',ad:'EBRAR FİDAN DOĞRU'},{no:'390',ad:'ZEHRANUR ERKİN'},{no:'419',ad:'DAMLA MELEK KURŞUN'},
+                    {no:'555',ad:'RUKİYE KUL'},{no:'563',ad:'İREM OK'},{no:'565',ad:'MELEK TUĞBA KILIÇ'},
+                    {no:'574',ad:'AZRA BÖLÜKBAŞ'},{no:'730',ad:'HAVİN SAYGIN'},{no:'757',ad:'SÜMEYYE ÇAŞKA'},
+                    {no:'778',ad:'İLKNUR ÇELİK'},{no:'824',ad:'DAMLA GÜNEŞ'},{no:'886',ad:'CANSU BAYRAKTAR'},
+                    {no:'962',ad:'NİSA İLERİ'},{no:'1032',ad:'REYYAN RÜMEYSA GÜNGÖR'},{no:'1133',ad:'IRMAK KORAL'},
+                    {no:'1236',ad:'İREMSU GÖZİTOK'},{no:'1242',ad:'ELANUR ULUSAY'},{no:'1247',ad:'MÜNEVVER ACAR'},
+                    {no:'1248',ad:'ECRİN KURT'},{no:'1250',ad:'ZEHRA ELA GÖK'}
+                ]
+            },
+            '10A': {
+                ad: '10/A', alan: 'Çocuk Gelişimi ve Eğitimi',
+                ogretmen: 'Esra Ateş',
+                ogrenciler: [
+                    {no:'26',ad:'ZEHRA EYLÜL AYDINTÜRK'},{no:'197',ad:'SEMANUR ÇİFTÇİ'},{no:'204',ad:'SUDE KAN'},
+                    {no:'296',ad:'ESRA SAĞDIÇ'},{no:'446',ad:'İKRANUR KAYA'},{no:'450',ad:'İLAYDA SARGIN'},
+                    {no:'477',ad:'NEFİSE YAMAN'},{no:'483',ad:'NUR TANEM ÜSTÜNTAŞ'},{no:'494',ad:'RABİA SUDENAZ AYRANCI'},
+                    {no:'559',ad:'VİSAL SANKARI'},{no:'763',ad:'BELİNAY ÖÇAL'},{no:'788',ad:'BERRA ŞENTÜRK'},
+                    {no:'789',ad:'HATİCE MENTİŞ'},{no:'823',ad:'CEREN ERKARA'},{no:'973',ad:'FATMA ESLEM DOKUZ'},
+                    {no:'1168',ad:'ECRİN YAVUZ'},{no:'1187',ad:'ECRİN DOKUZ'},{no:'1197',ad:'NİSANUR KILIÇ'},
+                    {no:'1205',ad:'DİLA BİRGÜL'},{no:'1207',ad:'NİSANUR ÇEVİK'},{no:'1215',ad:'MERİÇ DURUSU AYKANAT'},
+                    {no:'1220',ad:'ESMA UNGAN'},{no:'1251',ad:'YAĞMUR İÇEN'},{no:'1262',ad:'AYŞENUR DURSUN'},
+                    {no:'1278',ad:'YILDIZ EYÜP'},{no:'1296',ad:'ZEYNEP EZRA ADALI'}
+                ]
+            },
+            '10B': {
+                ad: '10/B', alan: 'Yiyecek İçecek Hizmetleri',
+                ogretmen: 'İlknur Canbaz',
+                ogrenciler: [
+                    {no:'73',ad:'BELİNAY YILMAZ'},{no:'120',ad:'ECRİN ALTINTAŞ'},{no:'460',ad:'BERRA UYGUN'},
+                    {no:'538',ad:'SİMAY BALKAN'},{no:'553',ad:'SAHRA NUR AKTAŞ'},{no:'577',ad:'BETÜL AKSOY'},
+                    {no:'582',ad:'ZEYNEP DENİZ'},{no:'616',ad:'ESLEM ÖKSÜZOĞLU'},{no:'673',ad:'ELİF NAZ YEŞİL'},
+                    {no:'843',ad:'ELİF SU ÇEVRİM'},{no:'1088',ad:'LEYLA ŞAHİN'},{no:'1094',ad:'İREM ALTUN'},
+                    {no:'1107',ad:'ELİFE SUDE AKPINAR'},{no:'1156',ad:'NAZLICAN ATAŞ'},{no:'1183',ad:'NAZLI DAŞDEMİR'},
+                    {no:'1190',ad:'ECRİN ÖZKAN'},{no:'1249',ad:'SELEN KAYA'},{no:'1254',ad:'ZEHRA SARIKAYA'},
+                    {no:'1263',ad:'SEVGİNUR NİYAZ'},{no:'1281',ad:'YASEMİN GÜMÜŞ'},{no:'1421',ad:'SUZANNA MAVLÜD'}
+                ]
+            },
+            '10C': {
+                ad: '10/C', alan: 'Halkla İlişkiler',
+                ogretmen: 'Emel Güzel',
+                ogrenciler: [
+                    {no:'77',ad:'RUBA HASSOUN'},{no:'166',ad:'SELEN SEVER'},{no:'476',ad:'MİRAY IŞINTAŞ'},
+                    {no:'479',ad:'NİSA GÖK'},{no:'499',ad:'RAVZANUR GÜNGÖREN'},{no:'578',ad:'SUDENAZ GÜNEY'},
+                    {no:'583',ad:'MEYRA BAYRAM'},{no:'609',ad:'ASYA ELYESA ERGÜN'},{no:'614',ad:'BUĞLEM ALP'},
+                    {no:'787',ad:'SÜMEYYE ADIGÜZEL'},{no:'916',ad:'ECRİN MİNEL ÖZ'},{no:'1012',ad:'CEMRE İLERİ'},
+                    {no:'1017',ad:'İREMSU TETİK'},{no:'1027',ad:'IŞILAY GÜN'},{no:'1138',ad:'YAĞMUR UMUT'},
+                    {no:'1193',ad:'NİDANUR CANPOLAT'},{no:'1218',ad:'MERYEM OBUZ'},{no:'1233',ad:'RAVZA MELEK ERTEN'},
+                    {no:'1246',ad:'MELİKE MEMİŞ'},{no:'1286',ad:'ZEYNEP KUDA'},{no:'1300',ad:'ZÜMRÜT BERKER'},
+                    {no:'1495',ad:'ECRİN AYHAN'}
+                ]
+            },
+            '10D': {
+                ad: '10/D', alan: 'Moda Tasarım Teknolojileri',
+                ogretmen: 'Süleyman İrez',
+                ogrenciler: [
+                    {no:'96',ad:'CEREN BALABAN'},{no:'588',ad:'CEREN DİNÇ'},{no:'591',ad:'NURSENA ÇELİK'},
+                    {no:'593',ad:'ESLEM AKCAN'},{no:'607',ad:'SÜMEYYE AYDOĞDU'},{no:'608',ad:'NEHİR DOĞAN'},
+                    {no:'612',ad:'BUSE YAVUZ DURSUN'},{no:'626',ad:'ELİF DEMİRHAN'},{no:'655',ad:'SENA CULFA'},
+                    {no:'676',ad:'DİLARA ÖZDEMİR'},{no:'716',ad:'ECRİN KALAYCI'},{no:'725',ad:'SUDENUR GÜMÜŞ'},
+                    {no:'758',ad:'AYŞE ERSÖZ'},{no:'765',ad:'FATMA NUR SEVGİ'},{no:'791',ad:'MEDİNE GENÇ'},
+                    {no:'796',ad:'RAVZA DURU'},{no:'805',ad:'ESLEM NUR ATALAY'},{no:'806',ad:'KEVSER DEMİRCİ'},
+                    {no:'816',ad:'SÜMEYYE CEREN POLAT'},{no:'821',ad:'CANSU ÇAKIR'},{no:'826',ad:'EBRAR ÇİÇEK'},
+                    {no:'827',ad:'MELİKE TAŞDEMİR'},{no:'829',ad:'EMİNE TUNK'},{no:'840',ad:'TUĞBA BAYRAK'},
+                    {no:'926',ad:'RAVZA GÜRSOY'},{no:'965',ad:'ASLI KAYA'},{no:'975',ad:'HİLAL YETGİN'},
+                    {no:'981',ad:'EDA ATAN'},{no:'1069',ad:'YAĞMUR PAMUK'},{no:'1259',ad:'DİLARA ÖZDEMİR'},
+                    {no:'1288',ad:'ZEYNEP KARADEMİR'}
+                ]
+            },
+            '10E': {
+                ad: '10/E', alan: 'El Sanatları Teknolojisi',
+                ogretmen: 'Döndü Belli',
+                ogrenciler: [
+                    {no:'19',ad:'MERYEM KAYA'},{no:'233',ad:'NEVANUR TAŞDEMİR'},{no:'255',ad:'YAĞMUR ÇELİK'},
+                    {no:'382',ad:'RABİA YALÇINYİĞİT'},{no:'440',ad:'HAYRUNNİSA DEMİRHAN'},{no:'474',ad:'MİHRİBAN İNCE'},
+                    {no:'536',ad:'GÜLCAN TORUN'},{no:'550',ad:'NİSANUR YAŞAR'},{no:'629',ad:'ECRİN KARAOĞLAN'},
+                    {no:'1087',ad:'TUBA ÖZÇELİK'},{no:'1091',ad:'LEYLA TURAN'},{no:'1142',ad:'ECRİN KABA'},
+                    {no:'1257',ad:'TUANA BAYHOCA'}
+                ]
+            },
+            '10F': {
+                ad: '10/F', alan: 'Yiyecek İçecek Hizmetleri',
+                ogretmen: 'Ayşe Alp',
+                ogrenciler: [
+                    {no:'8',ad:'TUANA SEYMENLER'},{no:'72',ad:'ZEHRA ERKOÇ'},{no:'397',ad:'HAYRUNNİSA AY'},
+                    {no:'480',ad:'NİSANUR EVREN'},{no:'625',ad:'EYLÜL YILMAZ'},{no:'650',ad:'MERVE ÜNLÜ'},
+                    {no:'664',ad:'NİSANUR AY'},{no:'670',ad:'AYSİMA ULUSAY'},{no:'755',ad:'ECRİN YAMAN'},
+                    {no:'770',ad:'ZEYNEP KAYA'},{no:'809',ad:'ELİF SENA KAYA'},{no:'818',ad:'BELİNAY ACAR'},
+                    {no:'822',ad:'BERRE GÖKÇE'},{no:'1096',ad:'ZÜMRA GÖKSULU'},{no:'1104',ad:'ALBİNA ÇINAR'},
+                    {no:'1121',ad:'SABİHA DEMİR'},{no:'1146',ad:'MÜGE UĞUR'},{no:'1209',ad:'NİSANUR YURTTAŞ'},
+                    {no:'1243',ad:'VİYAN AKMAN'},{no:'1258',ad:'MERYEM ÖZTÜRKOĞLU'},{no:'1264',ad:'TUANA ERDEM'},
+                    {no:'1315',ad:'RAZİYE CELAL'}
+                ]
+            },
+            '11A': {
+                ad: '11/A', alan: 'Çocuk Gelişimi ve Eğitimi',
+                ogretmen: 'Ayşe Demir',
+                ogrenciler: [
+                    {no:'17',ad:'İREMSU BOLAT'},{no:'21',ad:'ELİF KURTAĞZI'},{no:'28',ad:'SABRİYE ÇAKIR'},
+                    {no:'192',ad:'ZÜHRENAZ ŞAHİN'},{no:'206',ad:'TUĞÇE ÖZKAYA'},{no:'232',ad:'ZEYNEP ULUTAŞ'},
+                    {no:'264',ad:'EBRAR ÖZTÜRK'},{no:'265',ad:'GAMZE BİLİCAN'},{no:'275',ad:'NURCAN ÖZASLAN'},
+                    {no:'277',ad:'ELİF ACAR'},{no:'281',ad:'SENA BULUTLER'},{no:'294',ad:'NEVRA ALTINER'},
+                    {no:'310',ad:'AZRA UNGAN'},{no:'315',ad:'ZEYNEP DEMİR'},{no:'317',ad:'MELİSA DOĞAN'},
+                    {no:'341',ad:'SEVDE SARE AKARSU'},{no:'359',ad:'CEYLİN ÖTÜNMEK'},{no:'362',ad:'EBRAR ÇİÇEK'},
+                    {no:'693',ad:'NEHİR İREM AYNA'},{no:'701',ad:'ELİF GÜLSE ÇEKEN'},{no:'1125',ad:'ELİF NUR AVCI'}
+                ]
+            },
+            '11B': {
+                ad: '11/B', alan: 'Yiyecek İçecek Hizmetleri',
+                ogretmen: 'Meryem Yıldız',
+                ogrenciler: [
+                    {no:'48',ad:'ESMANUR VURĞUN'},{no:'57',ad:'MELEK ŞENOL'},{no:'93',ad:'AYŞE ASLAN'},
+                    {no:'151',ad:'NARİN DEĞİRMENCİ'},{no:'191',ad:'BÜŞRA NUR UYSAL'},{no:'401',ad:'EYLÜL GÜNGÖR'},
+                    {no:'404',ad:'AYSİMA DÖNMEZ'},{no:'424',ad:'EYLÜL NAZ KADI'},{no:'449',ad:'ÖZGE SU KAVAK'},
+                    {no:'528',ad:'PINAR ALTUN'},{no:'529',ad:'AZRANUR ÇELİK'},{no:'576',ad:'EMİNE EFE'},
+                    {no:'623',ad:'ZEYNEP SUDE AFŞAR'},{no:'624',ad:'BELİNAY KAYA'},{no:'654',ad:'YEŞİM ÇAKAL'},
+                    {no:'751',ad:'ŞEVVAL MALKOÇ'},{no:'846',ad:'EYLÜL ÇAVDAR'},{no:'849',ad:'ESMANUR TAN'},
+                    {no:'863',ad:'SEVDE ÇELİK'},{no:'1095',ad:'AYŞEGÜL TEPE'},{no:'1102',ad:'CEYLİN SIRTLI'},
+                    {no:'1114',ad:'BETÜL GÜNDÜZ'},{no:'1127',ad:'İLKAY TUNÇ'},{no:'1129',ad:'MELEK UĞUZ'},
+                    {no:'1135',ad:'EDANUR FİLİZ'}
+                ]
+            },
+            '11CDE': {
+                ad: '11/CDE', alan: 'Halkla İlişkiler / Moda Tasarım / El Sanatları',
+                ogretmen: 'Yasemin Yalçın',
+                ogrenciler: [
+                    {no:'20',ad:'FİRDEVS KUL'},{no:'75',ad:'MERVE GÖKCE'},{no:'753',ad:'SERPİL ÇİFTGÜL'},
+                    {no:'865',ad:'SERRA DELEN'},{no:'882',ad:'MEDİNE MERVE ŞEN'},{no:'885',ad:'ESİLA ALTUN'},
+                    {no:'928',ad:'SENA GÜL TULUK'},{no:'945',ad:'SAHRANUR ŞAHİN'},{no:'947',ad:'RABİYA YILMAZ'},
+                    {no:'980',ad:'BEYZANUR ŞÖLEN'},{no:'1020',ad:'MELEKNAZ SAV'},{no:'1026',ad:'RUMEYSA KÖSEN'},
+                    {no:'1029',ad:'YAĞMUR EDA ALTAY'},{no:'1033',ad:'ESLEM ŞAHİN'},
+                    {no:'1016',ad:'SULTAN YAVUZ'},{no:'1030',ad:'ZEYNEP YAVUZ'},{no:'1036',ad:'SILA AKSAKAL'},
+                    {no:'1049',ad:'NİLA NAZ BULUT'},{no:'1053',ad:'İKRA AYVAZ'},{no:'1061',ad:'KARDELEN MANAV'},
+                    {no:'1062',ad:'BETÜL DURKUT'},{no:'1070',ad:'NAİLE ENVER'},{no:'1154',ad:'ABİR MUSTAFA'},
+                    {no:'1079',ad:'SUDENUR ATAK'},{no:'1083',ad:'MERVENUR ÇELİK'},{no:'1084',ad:'MERVE ÇELİK'},
+                    {no:'1086',ad:'SALİHA ABAS'}
+                ]
+            }
+        };
+
+        // ==================== STATE ====================
+        let secilenSinif = null;
+        let asiller = [];
+        let yedekler = [];
+
+        function getKayitlar() {
+            try { return JSON.parse(localStorage.getItem('senlik_kayitlar') || '{}'); } catch(e) { return {}; }
+        }
+        function setKayitlar(data) {
+            localStorage.setItem('senlik_kayitlar', JSON.stringify(data));
+        }
+
+        function showPage(id) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            window.scrollTo(0,0);
+        }
+
+        function sinifSecildi() {
+            const val = document.getElementById('sinif-select').value;
+            const uyari = document.getElementById('sinif-uyari');
+            const info = document.getElementById('sinif-info');
+            const btnDevam = document.getElementById('btn-devam');
+
+            if (!val) {
+                uyari.style.display = 'none';
+                info.style.display = 'none';
+                btnDevam.style.display = 'none';
+                return;
+            }
+
+            const sinif = SINIFLAR[val];
+            const kayitlar = getKayitlar();
+
+            document.getElementById('info-sinif').textContent = sinif.ad + ' – ' + sinif.alan;
+            document.getElementById('info-ogretmen').textContent = '👩‍🏫 ' + sinif.ogretmen;
+            info.style.display = 'block';
+
+            if (kayitlar[val]) {
+                uyari.style.display = 'block';
+                uyari.innerHTML = '⚠️ Bu sınıf için daha önce seçim yapılmış. Devam ederseniz mevcut seçim <strong>güncellenecek</strong>.';
+            } else {
+                uyari.style.display = 'none';
+            }
+            btnDevam.style.display = 'block';
+        }
+
+        function devam() {
+            const val = document.getElementById('sinif-select').value;
+            if (!val) return;
+            secilenSinif = val;
+
+            const kayitlar = getKayitlar();
+            if (kayitlar[val]) {
+                asiller = [...(kayitlar[val].asiller || [])];
+                yedekler = [...(kayitlar[val].yedekler || [])];
+            } else {
+                asiller = [];
+                yedekler = [];
+            }
+
+            document.getElementById('secim-title').textContent = SINIFLAR[val].ad + ' – Öğrenci Seçimi';
+            renderStudents();
+            updateCounters();
+            showPage('page-secim');
+        }
+
+        function renderStudents(liste) {
+            const sinif = SINIFLAR[secilenSinif];
+            const ogrenciler = liste || sinif.ogrenciler;
+            const container = document.getElementById('student-list');
+            container.innerHTML = '';
+
+            ogrenciler.forEach(ogr => {
+                const isAsil = asiller.includes(ogr.no);
+                const isYedek = yedekler.includes(ogr.no);
+                const asildolu = asiller.length >= 3 && !isAsil;
+                const yedekdolu = yedekler.length >= 3 && !isYedek;
+                const disabled = !isAsil && !isYedek && asildolu && yedekdolu;
+
+                const div = document.createElement('div');
+                div.className = 'student-item' +
+                    (isAsil ? ' selected-asil' : '') +
+                    (isYedek ? ' selected-yedek' : '') +
+                    (disabled ? ' disabled' : '');
+                div.onclick = () => toggleStudent(ogr.no);
+
+                let badge = '';
+                if (isAsil) badge = '<span class="student-badge badge-asil">Asil</span>';
+                else if (isYedek) badge = '<span class="student-badge badge-yedek">Yedek</span>';
+
+                div.innerHTML = `
+                    <span class="student-no">#${ogr.no}</span>
+                    <span class="student-name">${ogr.ad}</span>
+                    ${badge}
+                `;
+                container.appendChild(div);
+            });
+
+            updateCounters();
+        }
+
+        function toggleStudent(no) {
+            const isAsil = asiller.includes(no);
+            const isYedek = yedekler.includes(no);
+
+            if (isAsil) {
+                asiller = asiller.filter(x => x !== no);
+            } else if (isYedek) {
+                yedekler = yedekler.filter(x => x !== no);
+            } else {
+                if (asiller.length < 3) {
+                    asiller.push(no);
+                } else if (yedekler.length < 3) {
+                    yedekler.push(no);
+                }
+            }
+
+            const searchVal = document.getElementById('search-input').value;
+            araFiltrele(searchVal);
+            updateCounters();
+        }
+
+        function updateCounters() {
+            document.getElementById('cnt-asil').textContent = asiller.length;
+            document.getElementById('cnt-yedek').textContent = yedekler.length;
+
+            const tamam = asiller.length === 3 && yedekler.length === 3;
+            document.getElementById('btn-kaydet').style.display = tamam ? 'block' : 'none';
+
+            let rehber = '';
+            if (asiller.length < 3) rehber = `✅ <strong>${3 - asiller.length} asil</strong> öğrenci daha seçin.`;
+            else if (yedekler.length < 3) rehber = `✅ Asiller tamam! Şimdi <strong>${3 - yedekler.length} yedek</strong> öğrenci seçin.`;
+            else rehber = '🎉 Seçim tamamlandı! Aşağıdaki <strong>"Seçimi Kaydet"</strong> butonuna basın.';
+            document.getElementById('secim-rehber').innerHTML = rehber;
+        }
+
+        function araFiltrele(val) {
+            if (val === undefined) val = document.getElementById('search-input').value;
+            const sinif = SINIFLAR[secilenSinif];
+            if (!val.trim()) {
+                renderStudents(sinif.ogrenciler);
+                return;
+            }
+            const q = val.toLowerCase();
+            const filtered = sinif.ogrenciler.filter(o =>
+                o.ad.toLowerCase().includes(q) || o.no.includes(q)
+            );
+            renderStudents(filtered);
+        }
+
+        async function kaydet() {
+            if (asiller.length !== 3 || yedekler.length !== 3) return;
+
+            const sinif = SINIFLAR[secilenSinif];
+            const ogrenciler = sinif.ogrenciler;
+            const getAd = no => ogrenciler.find(o => o.no === no)?.ad || no;
+
+            const veri = {
+                sinif: sinif.ad,
+                alan: sinif.alan,
+                ogretmen: sinif.ogretmen,
+                asiller: asiller,
+                asil_adlar: asiller.map(getAd),
+                yedekler: yedekler,
+                yedek_adlar: yedekler.map(getAd),
+                tarih: new Date().toLocaleString('tr-TR')
+            };
+
+            const btn = document.getElementById('btn-kaydet');
+            btn.textContent = '⏳ Kaydediliyor...';
+            btn.disabled = true;
+
+            // Google Sheets'e gönder
+            try {
+                await fetch(SHEETS_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(veri)
+                });
+            } catch(e) {
+                console.log('Sheets hatası:', e);
+            }
+
+            // localStorage'a kaydet (Koordinatör Paneli buradan okuyacak)
+            const kayitlar = getKayitlar();
+            kayitlar[secilenSinif] = veri;
+            setKayitlar(kayitlar);
+
+            btn.textContent = '✅ Seçimi Kaydet';
+            btn.disabled = false;
+
+            let html = '';
+            html += `<div class="summary-row"><span class="summary-label">Sınıf</span><span class="summary-value">${sinif.ad}</span></div>`;
+            html += `<div class="summary-row"><span class="summary-label">Öğretmen</span><span class="summary-value">${sinif.ogretmen}</span></div>`;
+            html += `<div class="summary-row"><span class="summary-label">Asil Öğrenciler</span><span class="summary-value">${asiller.map(getAd).join('<br>')}</span></div>`;
+            html += `<div class="summary-row"><span class="summary-label">Yedek Öğrenciler</span><span class="summary-value">${yedekler.map(getAd).join('<br>')}</span></div>`;
+            document.getElementById('success-summary').innerHTML = html;
+            showPage('page-success');
+        }
+
+        function yeniSecim() {
+            document.getElementById('sinif-select').value = '';
+            document.getElementById('sinif-uyari').style.display = 'none';
+            document.getElementById('sinif-info').style.display = 'none';
+            document.getElementById('btn-devam').style.display = 'none';
+            asiller = []; yedekler = [];
+            showPage('page-sinif');
+        }
+
+        function adminGiris() {
+            const pass = document.getElementById('admin-pass').value;
+            if (pass === ADMIN_PASS) {
+                document.getElementById('admin-error').style.display = 'none';
+                document.getElementById('admin-pass').value = '';
+                renderAdmin();
+                showPage('page-admin');
+            } else {
+                document.getElementById('admin-error').style.display = 'block';
+            }
+        }
+
+        function adminTab(tab) {
+            document.getElementById('admin-ozet').style.display = tab === 'ozet' ? 'block' : 'none';
+            document.getElementById('admin-detay').style.display = tab === 'detay' ? 'block' : 'none';
+            document.getElementById('tab-ozet').className = 'tab' + (tab === 'ozet' ? ' active' : '');
+            document.getElementById('tab-detay').className = 'tab' + (tab === 'detay' ? ' active' : '');
+        }
+
+        function renderAdmin() {
+            const kayitlar = getKayitlar();
+            const tumSiniflar = Object.keys(SINIFLAR);
+            const tamam = Object.keys(kayitlar).length;
+
+            // ÖZET
+            let ozetHtml = `
+                <div class="alert alert-info">📊 <strong>${tamam}</strong> / ${tumSiniflar.length} sınıf seçimini tamamladı.</div>
+                <table class="admin-table">
+                    <thead><tr><th>Sınıf</th><th>Öğretmen</th><th>Durum</th></tr></thead>
+                    <tbody>`;
+
+            tumSiniflar.forEach(key => {
+                const sinif = SINIFLAR[key];
+                const kayit = kayitlar[key];
+                ozetHtml += `<tr>
+                    <td><strong>${sinif.ad}</strong></td>
+                    <td style="font-size:0.8rem;">${sinif.ogretmen}</td>
+                    <td>${kayit ? '<span class="status-done">✅ Tamam</span>' : '<span class="status-wait">⏳ Bekliyor</span>'}</td>
+                </tr>`;
+            });
+            ozetHtml += '</tbody></table>';
+            document.getElementById('admin-ozet').innerHTML = ozetHtml;
+
+            // DETAY
+            let detayHtml = '';
+            if (tamam === 0) {
+                detayHtml = '<div class="alert alert-warning">Henüz seçim yapılmamış.</div>';
+            } else {
+                detayHtml = `<table class="admin-table">
+                    <thead><tr><th>Sınıf</th><th>Asil (3)</th><th>Yedek (3)</th></tr></thead>
+                    <tbody>`;
+                Object.entries(kayitlar).forEach(([key, k]) => {
+                    detayHtml += `<tr>
+                        <td><strong>${k.sinif}</strong><br><span style="font-size:0.75rem; color:#999;">${k.ogretmen}</span></td>
+                        <td class="names-list">${k.asil_adlar.join('<br>')}</td>
+                        <td class="names-list">${k.yedek_adlar.join('<br>')}</td>
+                    </tr>`;
+                });
+                detayHtml += '</tbody></table>';
+            }
+            document.getElementById('admin-detay').innerHTML = detayHtml;
+        }
+
+        function csvIndir() {
+            const kayitlar = getKayitlar();
+            if (Object.keys(kayitlar).length === 0) {
+                alert('Henüz seçim yapılmamış!');
+                return;
+            }
+
+            let csv = '\uFEFF';
+            csv += 'Sınıf;Alan;Öğretmen;Tür;Öğrenci No;Öğrenci Adı;Tarih\n';
+
+            Object.entries(kayitlar).forEach(([key, k]) => {
+                k.asil_adlar.forEach((ad, i) => {
+                    csv += `${k.sinif};${k.alan};${k.ogretmen};ASİL;${k.asiller[i]};${ad};${k.tarih}\n`;
+                });
+                k.yedek_adlar.forEach((ad, i) => {
+                    csv += `${k.sinif};${k.alan};${k.ogretmen};YEDEK;${k.yedekler[i]};${ad};${k.tarih}\n`;
+                });
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'camide_senlik_katilimcilar.csv';
+            a.click();
+        }
+
+        function tumunuSil() {
+            if (confirm('TÜM seçimler silinecek! Emin misiniz?')) {
+                localStorage.removeItem('senlik_kayitlar');
+                renderAdmin();
+                alert('Tüm seçimler silindi.');
+            }
+        }
+    </script>
+</body>
+</html>
